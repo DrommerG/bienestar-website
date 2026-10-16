@@ -150,6 +150,22 @@ const evaluacion = {
           w: 1000, h: 1500, posicion: '40% 40%',
         },
       }),
+      `
+<section class="seccion emt-videos" aria-labelledby="video-eval-titulo">
+  <div class="contenedor emt-videos-grid">
+    <div class="emt-videos-texto">
+      <h2 id="video-eval-titulo" class="titulo emerge">Así trabajamos con los niños</h2>
+      <p class="entrada revela">Un recorrido por nuestro consultorio: la evaluación neuropsicológica, la rehabilitación y la atención psicológica de los más pequeños.</p>
+    </div>
+    <div class="video-solo revela" style="--i:1">${videoTarjeta(c, {
+      video: 'assets/video/evaluacion-ninos.mp4',
+      poster: 'assets/img/evaluacion-ninos-poster.webp',
+      etiqueta: 'Reproducir el video: así trabajamos con los niños en Bienestar, 33 segundos, con sonido',
+      texto: 'Ver video, 33 s',
+      pie: 'Evaluación, rehabilitación y atención psicológica en Bienestar.',
+    })}</div>
+  </div>
+</section>`,
       bloqueQueEs(
         '¿Qué es?',
         'Una mirada precisa a las capacidades que usamos todos los días.',
@@ -410,7 +426,6 @@ const emtPagina = {
     <div class="emt-videos-texto">
       <h2 id="videos-titulo" class="titulo emerge">Mírala de cerca</h2>
       <p class="entrada revela">Verónica te explica en 40 segundos qué es la EMT, y en el segundo video puedes ver cómo es una sesión en nuestro consultorio.</p>
-      <p class="revela" style="--i:1">Los dos videos tienen sonido, y el de Verónica incluye subtítulos.</p>
     </div>
     <div class="emt-videos-par">
       <div class="revela" style="--i:1">${videoTarjeta(c, {

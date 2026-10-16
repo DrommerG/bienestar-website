@@ -9,6 +9,23 @@ const migas = [
 ];
 const wa = 'Hola Verónica, quiero agendar una cita.';
 
+// Información enviada por Verónica (perfil profesional) más la especialización del ISEP.
+const ESTUDIOS = [
+  { anio: 2025, titulo: 'Neuropsicología Clínica', lugar: 'Universidad de Las Américas' },
+  { anio: 2015, titulo: 'Psicología Clínica', lugar: 'Universidad de Las Américas' },
+  { anio: 2015, titulo: 'Especialista en Psicopatología Infanto Juvenil', lugar: 'ISEP, España' },
+];
+
+const AREAS = [
+  ['Evaluación psicológica y neuropsicológica', 'Experiencia en procesos de evaluación y análisis clínico mediante instrumentos estandarizados, con atención a los aspectos cognitivos, conductuales, emocionales y del desarrollo.'],
+  ['Atención a niños con neurodivergencias', 'Experiencia en evaluación y acompañamiento clínico de niños con trastorno del espectro autista (TEA), trastorno por déficit de atención e hiperactividad (TDAH) y altas capacidades, considerando sus perfiles individuales, fortalezas, necesidades de apoyo y particularidades del desarrollo. Orientación a familias y coordinación con los entornos educativos cuando corresponde.'],
+  ['Elaboración de informes clínicos', 'Preparación de informes y documentos profesionales que organizan los hallazgos de la evaluación y facilitan la comunicación de resultados y recomendaciones.'],
+  ['Intervención y acompañamiento terapéutico', 'Trabajo orientado al abordaje de dificultades emocionales, conductuales y del funcionamiento cognitivo, considerando las características y necesidades particulares de cada persona.'],
+  ['Neurodesarrollo y funcionamiento cognitivo', 'Abordaje de casos relacionados con el neurodesarrollo y la evaluación de procesos cognitivos, incluyendo atención, memoria, funciones ejecutivas y conducta adaptativa, según las necesidades de cada evaluación.'],
+  ['Estimulación y recursos de intervención', 'Conocimiento y participación en propuestas de intervención que incluyen estimulación magnética transcraneal y herramientas de apoyo neuropsicológico, de acuerdo con el contexto clínico.'],
+  ['Psicoeducación y formación', 'Participación en actividades de divulgación y formación sobre salud mental, psicofármacos en adolescentes, manejo del aula y estrategias de comprensión de la conducta desde una perspectiva psicológica y neuropsicológica.'],
+];
+
 // "La marea que se calma": la historia de Bienestar mientras el mar pasa de agitado a quieto.
 function hero(c) {
   return heroScroll(c, {
@@ -64,6 +81,10 @@ export default {
       name: 'Verónica Báez',
       jobTitle: 'Psicóloga y neuropsicóloga clínica',
       worksFor: { '@type': 'MedicalBusiness', name: 'Bienestar, Psicología y Neuropsicología' },
+      alumniOf: [
+        { '@type': 'CollegeOrUniversity', name: 'Universidad de Las Américas' },
+        { '@type': 'EducationalOrganization', name: 'ISEP', address: { '@type': 'PostalAddress', addressCountry: 'ES' } },
+      ],
       address: { '@type': 'PostalAddress', addressLocality: 'Quito', addressCountry: 'EC' },
     },
     migasLD(migas),
@@ -109,13 +130,24 @@ export default {
   <div class="contenedor formacion-grid">
     <div>
       <h2 id="formacion-titulo" class="titulo emerge">Formación y experiencia</h2>
-      <p class="revela">Psicóloga y neuropsicóloga clínica, con trabajo en evaluación y rehabilitación neuropsicológica para niños, adolescentes y adultos.</p>
+      <p class="revela">Profesional de la psicología clínica y la neuropsicología clínica, con formación universitaria en la Universidad de Las Américas. Cuenta con experiencia en el trabajo clínico con niños con neurodivergencias, incluyendo trastorno del espectro autista (TEA), trastorno por déficit de atención e hiperactividad (TDAH) y altas capacidades. Su trabajo se orienta a la evaluación, comprensión e intervención de las necesidades psicológicas y cognitivas de niños, adolescentes y adultos, integrando una mirada clínica y neuropsicológica para contribuir al bienestar y al funcionamiento de las personas en sus contextos cotidianos.</p>
     </div>
-    <!-- PENDIENTE: completar con el documento de formación que enviará Verónica. -->
-    <div class="pendiente revela" style="--i:1">
-      <p class="pendiente-etiqueta">Contenido pendiente</p>
-      <p>Aquí irán los títulos, especializaciones, cursos y años de experiencia de Verónica, según el documento que va a enviar.</p>
+    <div class="revela" style="--i:1">
+      <h3 class="formacion-subtitulo">Formación académica</h3>
+      <ol class="estudios">${ESTUDIOS.map(
+        (e) => `
+        <li><span class="estudio-anio">${e.anio}</span><div><strong>${e.titulo}</strong><span>${e.lugar}</span></div></li>`
+      ).join('')}
+      </ol>
     </div>
+  </div>
+  <div class="contenedor">
+    <h3 class="subtitulo formacion-areas-titulo revela">Áreas de experiencia profesional</h3>
+    <ul class="areas">${AREAS.map(
+      (a, i) => `
+      <li class="area revela" style="--i:${i % 4}"><h4>${a[0]}</h4><p>${a[1]}</p></li>`
+    ).join('')}
+    </ul>
   </div>
 </section>`,
       `
