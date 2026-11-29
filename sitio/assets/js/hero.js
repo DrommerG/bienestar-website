@@ -10,18 +10,20 @@
 
   const escena = hero.querySelector('.hero-escena');
   const canvas = hero.querySelector('.hero-mar');
-  const video = hero.querySelector('.hero-video');
+  let video = hero.querySelector('.hero-video');
   const posterCapa = hero.querySelector('.hero-poster');
   const fijo = hero.querySelector('.hero-fijo');
   const anillo = hero.querySelector('.hero-anillo');
   const pista = hero.querySelector('.hero-pista');
 
-  // Los archivos se codifican con un fotograma clave cada 8 cuadros para que el scroll no salte.
+  // Los videos se codifican sin cuadros B y con un fotograma clave cada 8 cuadros para que el scroll no salte.
   const VIDEO = {
     LISTO: Boolean(hero.dataset.video && video),
     URL: hero.dataset.video,
     POSTER: hero.dataset.poster,
     BYTES: Number(hero.dataset.bytes) || 10000000,
+    SD: hero.dataset.videoSd,
+    BYTES_SD: Number(hero.dataset.bytesSd) || 4000000,
   };
 
   // Idénticas, carácter por carácter, a la media query del héroe estático en estilos.css.
@@ -342,7 +344,12 @@
   }
 
   /* =====================================================================
-     Video guiado por el scroll (Blob + seeks controlados)
+     Video guiado por el scroll (Blob + seeks controlados), en dos etapas:
+     1. Versión liviana (data-video-sd): el scroll funciona en pocos segundos.
+     2. Versión 1080p (data-video): se descarga por detrás y reemplaza a la
+        liviana con un fundido, en el mismo punto del recorrido.
+     Ambas sin cuadros B y con fotograma clave cada 8 cuadros: cada salto
+     del scroll decodifica muy pocos cuadros.
      ===================================================================== */
   let videoListo = false;
   let seekOcupado = false;
@@ -354,8 +361,10 @@
     seekOcupado = true;
     video.currentTime = t;
   }
-  if (video) {
-    video.addEventListener('seeked', () => {
+
+  function conectarVideo(el) {
+    el.addEventListener('seeked', () => {
+      if (el !== video) return;
       seekOcupado = false;
       if (tiempoPendiente !== null) {
         const t = tiempoPendiente;
@@ -363,12 +372,14 @@
         pedirSeek(t);
       }
     });
-    video.addEventListener('error', () => {
+    el.addEventListener('error', () => {
+      if (el !== video) return;
       seekOcupado = false;
       tiempoPendiente = null;
       fallaVideo();
     });
   }
+  if (video) conectarVideo(video);
 
   function fallaVideo() {
     videoListo = false;
@@ -386,7 +397,11 @@
     const empezar = () => {
       if (empezado) return;
       empezado = true;
-      cargarBlob().catch(fallaVideo);
+      const primera = VIDEO.SD || VIDEO.URL;
+      cargarBlob(primera, VIDEO.SD ? VIDEO.BYTES_SD : VIDEO.BYTES, true)
+        .then((url) => usarPrimerVideo(url))
+        .then(() => { if (VIDEO.SD) return cargarBlob(VIDEO.URL, VIDEO.BYTES, false).then(cambiarAVideoHD); })
+        .catch(() => { if (!videoListo) fallaVideo(); });
     };
     const img = new Image();
     img.onload = () => {
@@ -399,12 +414,13 @@
     setTimeout(empezar, 4000);
   }
 
-  async function cargarBlob() {
+  // Descarga completa como Blob (funciona aunque el hosting no permita descargas parciales).
+  async function cargarBlob(url, bytes, conAnillo) {
     const ctrl = new AbortController();
     let vigia = setTimeout(() => ctrl.abort(), 20000);
-    const res = await fetch(VIDEO.URL, { priority: 'low', signal: ctrl.signal });
+    const res = await fetch(url, { priority: 'low', signal: ctrl.signal });
     if (!res.ok || !res.body) throw new Error('video no disponible');
-    const total = Number(res.headers.get('Content-Length')) || VIDEO.BYTES;
+    const total = Number(res.headers.get('Content-Length')) || bytes;
     const lector = res.body.getReader();
     const trozos = [];
     let recibido = 0;
@@ -416,24 +432,62 @@
       vigia = setTimeout(() => ctrl.abort(), 20000);
       trozos.push(value);
       recibido += value.length;
-      const frac = Math.min(1, recibido / total);
-      const ahora = performance.now();
-      if (ahora - ultimoAnillo > 100 || frac === 1) {
-        ultimoAnillo = ahora;
-        anillo.style.setProperty('--ld', Math.round(126 * (1 - frac)));
+      if (conAnillo) {
+        const frac = Math.min(1, recibido / total);
+        const ahora = performance.now();
+        if (ahora - ultimoAnillo > 100 || frac === 1) {
+          ultimoAnillo = ahora;
+          anillo.style.setProperty('--ld', Math.round(126 * (1 - frac)));
+        }
       }
     }
     clearTimeout(vigia);
-    anillo.style.setProperty('--ld', 0);
-    video.src = URL.createObjectURL(new Blob(trozos, { type: 'video/mp4' }));
-    video.load();
-    video.addEventListener('canplay', () => {
-      videoListo = true;
-      escena.classList.remove('cargando');
-      escena.classList.add('video-listo');
-      mar.tapar(true);
-      pedirSeek(progresoHero() * video.duration);
-    }, { once: true });
+    if (conAnillo) anillo.style.setProperty('--ld', 0);
+    return URL.createObjectURL(new Blob(trozos, { type: 'video/mp4' }));
+  }
+
+  function usarPrimerVideo(url) {
+    return new Promise((ok) => {
+      video.src = url;
+      video.load();
+      video.addEventListener('canplay', () => {
+        videoListo = true;
+        escena.classList.remove('cargando');
+        escena.classList.add('video-listo');
+        mar.tapar(true);
+        pedirSeek(mostrado * video.duration);
+        ok();
+      }, { once: true });
+    });
+  }
+
+  // Cambio invisible a la versión 1080p: se prepara en el mismo segundo y se funde encima.
+  function cambiarAVideoHD(url) {
+    return new Promise((ok) => {
+      const hd = video.cloneNode(false);
+      hd.removeAttribute('src');
+      hd.classList.add('hero-video--hd');
+      conectarVideo(hd);
+      video.after(hd);
+      hd.src = url;
+      hd.load();
+      hd.addEventListener('canplay', () => {
+        hd.addEventListener('seeked', () => {
+          const anterior = video;
+          video = hd;
+          seekOcupado = false;
+          tiempoPendiente = null;
+          hd.classList.add('visible');
+          pedirSeek(mostrado * hd.duration);
+          setTimeout(() => {
+            URL.revokeObjectURL(anterior.src);
+            anterior.remove();
+          }, 1400);
+          ok();
+        }, { once: true });
+        hd.currentTime = mostrado * hd.duration;
+      }, { once: true });
+    });
   }
 
   /* =====================================================================
@@ -455,7 +509,7 @@
   function tick(ahora) {
     const dt = Math.min(100, ahora - (ultimoTick || ahora));
     ultimoTick = ahora;
-    const k = 0.14;
+    const k = 0.12;
     mostrado += (objetivo - mostrado) * (1 - Math.pow(1 - k, dt / 16.667));
     if (Math.abs(objetivo - mostrado) < 0.0005) {
       mostrado = objetivo;

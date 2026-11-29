@@ -360,6 +360,7 @@ body.menu-abierto .cabecera .logo-oscuro { opacity: 0; }
 .hero-poster.visible { opacity: 1; }
 .hero-video { z-index: -1; object-fit: cover; opacity: 0; transform: translateZ(0); transition: opacity 1.2s var(--ease-salida); }
 .hero-escena.video-listo .hero-video { opacity: 1; }
+.hero-escena.video-listo .hero-video--hd:not(.visible) { opacity: 0; }
 .hero-scrim {
   position: absolute; inset: 0; z-index: 0; pointer-events: none;
   background: radial-gradient(ellipse 120% 90% at 50% 45%, rgba(16, 26, 48, 0) 38%, rgba(16, 26, 48, .5) 100%);

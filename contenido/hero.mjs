@@ -5,7 +5,7 @@ import { ola } from './partes.mjs';
 export function heroScroll(c, { modo, bandas, titulo = 'hero-titulo', video = null }) {
   const esVideo = modo === 'video';
   const datos = esVideo
-    ? ` data-video="${c.r(video.src)}" data-poster="${c.r(video.poster)}" data-bytes="${video.bytes}"`
+    ? ` data-video="${c.r(video.src)}" data-bytes="${video.bytes}"${video.sd ? ` data-video-sd="${c.r(video.sd)}" data-bytes-sd="${video.bytesSd}"` : ''} data-poster="${c.r(video.poster)}"`
     : '';
   const capas = esVideo
     ? `<div class="hero-poster" aria-hidden="true"></div>
