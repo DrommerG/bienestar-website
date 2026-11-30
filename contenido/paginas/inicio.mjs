@@ -69,16 +69,16 @@ function hero(c) {
   // Video de 20 s en 700vh. El fundido del segundo 7 al 8.5 cae en la pausa entre la banda 2 y la 3.
   return heroScroll(c, {
     modo: 'video',
-    // 1080p procesado desde el video de Gemini (limpieza, escalado y enfoque por GPU).
-    // Codificado para scroll: sin cuadros B y fotograma clave cada 8 cuadros.
-    // Primero carga la versión liviana (540p) y luego la reemplaza la de 1080p.
+    // 1080p desde el video de Gemini (720p) escalado con IA (Real-ESRGAN animevideov3 x2),
+    // suavizado temporal leve y sin bandas. Codificado para scroll: sin cuadros B y
+    // fotograma clave cada 8 cuadros. Primero carga la versión liviana (540p) y luego la de 1080p.
     video: {
-      src: 'assets/video/hero-mente-hd.mp4',
-      bytes: 23272327,
-      sd: 'assets/video/hero-mente-sd.mp4',
-      bytesSd: 3977110,
-      poster: 'assets/img/hero-mente-poster-hd.webp',
-      fijo: 'assets/img/hero-mente-movil-hd.webp',
+      src: 'assets/video/hero-mente-ia-hd.mp4',
+      bytes: 21403765,
+      sd: 'assets/video/hero-mente-ia-sd.mp4',
+      bytesSd: 4237199,
+      poster: 'assets/img/hero-mente-ia-poster.webp',
+      fijo: 'assets/img/hero-mente-ia-movil.webp',
     },
     bandas: `
     <div class="banda banda-1" data-a="0" data-b="0.17">
